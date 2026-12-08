@@ -28,7 +28,6 @@ export const signup = async (req, res) => {
     if (error.code === 11000) {
       return res.status(409).json({ message: "Email already in use" });
     }
-    console.error(error);
     res.status(500).json({ message: "Something went wrong" });
   }
 };
