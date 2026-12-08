@@ -11,6 +11,9 @@ export const search = async (req, res) => {
     res.json(await searchMeals(req.query.name || req.query.s));
   } catch (error) {
     console.error(error);
+    res.status(error.name === "TimeoutError" ? 504 : 502).json({
+      message: "Unable to retrieve recipes from MealDB",
+    });
   }
 };
 
@@ -19,6 +22,9 @@ export const categories = async (req, res) => {
     res.json(await getCategories());
   } catch (error) {
     console.error(error);
+    res.status(error.name === "TimeoutError" ? 504 : 502).json({
+      message: "Unable to retrieve recipes from MealDB",
+    });
   }
 };
 
@@ -27,6 +33,9 @@ export const mealById = async (req, res) => {
     res.json(await getMealById(req.params.id));
   } catch (error) {
     console.error(error);
+    res.status(error.name === "TimeoutError" ? 504 : 502).json({
+      message: "Unable to retrieve recipes from MealDB",
+    });
   }
 };
 
@@ -35,6 +44,9 @@ export const filterByIngredient = async (req, res) => {
     res.json(await filterMealsByIngredient(req.query.ingredient));
   } catch (error) {
     console.error(error);
+    res.status(error.name === "TimeoutError" ? 504 : 502).json({
+      message: "Unable to retrieve recipes from MealDB",
+    });
   }
 };
 
@@ -52,9 +64,9 @@ export const getFavourites = async (req, res) => {
 };
 
 export const addFavourite = async (req, res) => {
-  const idMeal = req.body.idMeal?.trim();
-  if (!idMeal) {
-    return res.status(400).json({ message: "idMeal is required" });
+  const idMeal = typeof req.body?.idMeal === "string" ? req.body.idMeal.trim() : "";
+  if (!/^\d+$/.test(idMeal)) {
+    return res.status(400).json({ message: "idMeal must be a numeric string" });
   }
 
   try {
@@ -74,9 +86,9 @@ export const addFavourite = async (req, res) => {
 };
 
 export const removeFavourite = async (req, res) => {
-  const idMeal = req.body.idMeal?.trim();
-  if (!idMeal) {
-    return res.status(400).json({ message: "idMeal is required" });
+  const idMeal = typeof req.body?.idMeal === "string" ? req.body.idMeal.trim() : "";
+  if (!/^\d+$/.test(idMeal)) {
+    return res.status(400).json({ message: "idMeal must be a numeric string" });
   }
 
   try {
