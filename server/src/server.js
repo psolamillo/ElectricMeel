@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import authRouter from "./routes/auth.js";
+import mealdbRouter from "./routes/mealdb.js";
 
 const app = express();
 
@@ -11,6 +12,7 @@ app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173", creden
 app.use(express.json());
 app.use(cookieParser());
 app.use("/auth", authRouter);
+app.use("/api/mealdb", mealdbRouter);
 
 const PORT = process.env.PORT || 3000;
 
