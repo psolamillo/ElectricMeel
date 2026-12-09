@@ -7,6 +7,21 @@
   text-align: center;
 }
 
+.save-recipes-prompt {
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.25rem auto 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--main-color-blue);
+  border-radius: 0.4rem;
+  background: #f0f9fe;
+  text-align: center;
+}
+
+.save-recipes-prompt p {
+  margin: 0;
+}
+
 .meal-results {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./Signup.css";
 
-function Signup() {
+function Signup({ onAuthenticated }) {
   const [mode, setMode] = useState(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -57,6 +57,7 @@ function Signup() {
         throw new Error(data.message || fallbackMessage);
       }
 
+      onAuthenticated(data.user);
       closeModal();
       setName("");
       setEmail("");

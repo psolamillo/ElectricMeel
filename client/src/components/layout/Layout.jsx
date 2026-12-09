@@ -1,10 +1,10 @@
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
 
-function Layout({ children }) {
+function Layout({ children, onAuthenticated }) {
   return (
     <>
-      <Header />
+      <Header onAuthenticated={onAuthenticated} />
       <main>{children}</main>
       <Footer />
     </>

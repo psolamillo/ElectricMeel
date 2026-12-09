@@ -3,7 +3,7 @@ import "./Header.css";
 
 import Signup from "../modal/Signup.jsx";
 
-function Header() {
+function Header({ onAuthenticated }) {
   return (
     <header className="site-header">
       <div className="brand">
@@ -11,7 +11,7 @@ function Header() {
         <h1>ElectricMeel</h1>
       </div>
       <nav aria-label="Account" className="account-button">
-        <Signup />
+        <Signup onAuthenticated={onAuthenticated} />
       </nav>
     </header>
   );
