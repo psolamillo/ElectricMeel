@@ -1,0 +1,36 @@
+.search-bar {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 1.5rem auto;
+}
+
+.search-bar label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.search-bar__query {
+  flex: 1;
+}
+
+.search-bar input,
+.search-bar select,
+.search-bar button {
+  min-height: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+}
+
+.search-bar button {
+  border: 0;
+  border-radius: 0.25rem;
+  color: white;
+  background: var(--main-color-blue);
+  cursor: pointer;
+}
+
+.search-bar button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
