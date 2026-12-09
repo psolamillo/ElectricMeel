@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="client/src/assets/electricmeel-logo.png" alt="ElectricMeel logo" width="180">
+  <img src="client/src/assets/electricmeel-logo-alt.png" alt="ElectricMeel logo" width="180">
 </p>
 
 # ElectricMeel
