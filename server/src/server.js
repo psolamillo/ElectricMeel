@@ -1,10 +1,18 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { fileURLToPath } from "node:url";
 import authRouter from "./routes/auth.js";
 import mealdbRouter from "./routes/mealdb.js";
+
+dotenv.config({ path: fileURLToPath(new URL("../.env", import.meta.url)) });
+
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is required. Add it to server/.env.");
+  process.exit(1);
+}
 
 const app = express();
 

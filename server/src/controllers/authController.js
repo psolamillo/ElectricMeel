@@ -2,8 +2,14 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { User } from "../models/User.js";
 
-const setAuthCookie = (res, userId) => {
-  const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is not configured");
+  return secret;
+};
+
+const setAuthCookie = (res, userId, secret) => {
+  const token = jwt.sign({ userId }, secret, {
     expiresIn: "7d",
   });
   res.cookie("token", token, {
@@ -16,13 +22,14 @@ const setAuthCookie = (res, userId) => {
 
 export const signup = async (req, res) => {
   try {
+    const jwtSecret = getJwtSecret();
     const hashedPassword = await bcrypt.hash(req.body.password, 10);
     const user = await User.create({
       name: req.body.name,
       email: req.body.email,
       passwordHash: hashedPassword,
     });
-    setAuthCookie(res, user._id);
+    setAuthCookie(res, user._id, jwtSecret);
     res.status(201).json({ user });
   } catch (error) {
     if (error.code === 11000) {
@@ -34,13 +41,14 @@ export const signup = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
+    const jwtSecret = getJwtSecret();
     const user = await User.findOne({ email: req.body.email });
     const match =
       user && (await bcrypt.compare(req.body.password, user.passwordHash));
     if (!match) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
-    setAuthCookie(res, user._id);
+    setAuthCookie(res, user._id, jwtSecret);
     res.json({ user });
   } catch (error) {
     console.error(error);
