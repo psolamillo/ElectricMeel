@@ -1,0 +1,36 @@
+.home-page > h1,
+.home-page > p {
+  text-align: center;
+}
+
+.home-page__message {
+  text-align: center;
+}
+
+.meal-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meal-result {
+  overflow: hidden;
+  border: 1px solid #000000;
+  border-radius: 0.4rem;
+}
+
+.meal-result img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.meal-result h2 {
+  margin: 0;
+  padding: 0.8rem;
+  font-size: 1em;
+}

@@ -1,0 +1,41 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  font-size: clamp(0.9rem, 0.5svw + 0.6em, 1.125rem);
+  --main-color-blue: rgb(50, 158, 230);
+}
+
+body {
+  margin: 0;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  background-color: var(--main-color-blue);
+  color: white;
+}
+
+.brand {
+  display: flex;
+  gap: 1rem;
+}
+
+.account-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.account-button a {
+  margin: 0.5em;
+  padding: 0.8em 1em;
+  color: var(--main-color-blue);
+  background-color: white;
+  text-decoration: none;
+}
