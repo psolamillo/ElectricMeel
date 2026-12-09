@@ -9,20 +9,85 @@ async function requestRecipes(path, options = {}) {
   if (!response.ok) {
     throw new Error(response.status === 401
       ? "Your session has expired. Please log out and log in again."
-      : data.message || "Unable to update your favourites.");
+      : data.message || "Unable to complete the recipe request.");
   }
   return data;
 }
 
-function MealCard({ meal, canSave, saved, disabled, pending, onToggle }) {
+function RecipeDetails({ meal, onClose }) {
+  const dialog = useRef(null);
+  const [recipe, setRecipe] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    dialog.current.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    async function loadRecipe() {
+      try {
+        const data = await requestRecipes(`/meal/${encodeURIComponent(meal.idMeal)}`, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (!data.meals?.[0]) throw new Error("This recipe is no longer available.");
+        setRecipe(data.meals[0]);
+      } catch (loadError) {
+        if (!controller.signal.aborted) setError(loadError.message || "Unable to load this recipe.");
+      }
+    }
+
+    loadRecipe();
+    return () => {
+      controller.abort();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [meal.idMeal]);
+
+  return (
+    <dialog ref={dialog} className="recipe-details" aria-labelledby="recipe-title" onClose={onClose}>
+      <form method="dialog" className="recipe-details__close">
+        <button type="submit" autoFocus>Close</button>
+      </form>
+      <h2 id="recipe-title">{recipe?.strMeal || meal.strMeal}</h2>
+      {error && <p role="alert">{error}</p>}
+      {!recipe && !error && <p role="status">Loading recipe...</p>}
+      {recipe && (
+        <>
+          {recipe.strMealThumb && <img src={recipe.strMealThumb} alt={recipe.strMeal} />}
+          {(recipe.strCategory || recipe.strArea) && (
+            <p>{[recipe.strCategory, recipe.strArea].filter(Boolean).join(" / ")}</p>
+          )}
+          <h3>Ingredients</h3>
+          <ul>
+            {Array.from({ length: 20 }, (_, index) => index + 1)
+              .filter((index) => recipe[`strIngredient${index}`]?.trim())
+              .map((index) => (
+                <li key={index}>
+                  {[recipe[`strMeasure${index}`]?.trim(), recipe[`strIngredient${index}`].trim()].filter(Boolean).join(" ")}
+                </li>
+              ))}
+          </ul>
+          <h3>Instructions</h3>
+          <p className="recipe-details__instructions">{recipe.strInstructions || "No instructions available."}</p>
+        </>
+      )}
+    </dialog>
+  );
+}
+
+function MealCard({ meal, canSave, saved, disabled, pending, onToggle, onOpen }) {
   const action = saved ? "Remove from" : "Add to";
 
   return (
     <li className="meal-result">
-      {meal.strMealThumb && (
-        <img src={meal.strMealThumb} alt="" loading="lazy" />
-      )}
-      <h3>{meal.strMeal}</h3>
+      <button type="button" className="meal-open" onClick={() => onOpen(meal)} aria-label={`View recipe: ${meal.strMeal}`} aria-haspopup="dialog">
+        {meal.strMealThumb && (
+          <img src={meal.strMealThumb} alt="" loading="lazy" />
+        )}
+        <span className="meal-result__name">{meal.strMeal}</span>
+      </button>
       {canSave && (
         <button
           type="button"
@@ -44,6 +109,7 @@ function MealCard({ meal, canSave, saved, disabled, pending, onToggle }) {
 }
 
 function MealCollection({ meals, user }) {
+  const [selectedMeal, setSelectedMeal] = useState(null);
   const [favouriteIds, setFavouriteIds] = useState([]);
   const [savedMeals, setSavedMeals] = useState({});
   const [loading, setLoading] = useState(Boolean(user));
@@ -127,12 +193,16 @@ function MealCollection({ meals, user }) {
         disabled={loading || !loaded || pendingId !== null}
         pending={pendingId === meal.idMeal}
         onToggle={toggleFavourite}
+        onOpen={setSelectedMeal}
       />
     );
   }
 
   return (
     <>
+      {selectedMeal && (
+        <RecipeDetails key={selectedMeal.idMeal} meal={selectedMeal} onClose={() => setSelectedMeal(null)} />
+      )}
       {meals.length > 0 && (
         <section aria-labelledby="search-results-heading">
           <h2 id="search-results-heading">Search results</h2>
