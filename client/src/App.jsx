@@ -25,9 +25,19 @@ function App() {
     }
   }, [])
 
+  async function handleLogout() {
+    try {
+      await fetch('/auth/logout', { method: 'POST', credentials: 'include' })
+    } catch (error) {
+      console.error('Unable to log out', error)
+    } finally {
+      setUser(null)
+    }
+  }
+
   return (
     <BrowserRouter>
-      <Layout onAuthenticated={setUser}>
+      <Layout user={user} onAuthenticated={setUser} onLogout={handleLogout}>
         <HomePage user={user} />
       </Layout>
     </BrowserRouter>

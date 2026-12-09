@@ -32,3 +32,8 @@ body {
   justify-content: center;
   align-items: center;
 }
+
+.account-button__greeting {
+  margin: 0.5em;
+  font-weight: 600;
+}

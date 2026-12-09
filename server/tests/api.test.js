@@ -80,6 +80,13 @@ test("signup and login return an authenticated user", async (t) => {
   assert.match(login.cookie, /HttpOnly/i);
 });
 
+test("logout clears the authentication cookie", async (t) => {
+  const request = await startTestApp(t);
+  const res = await request("/auth/logout", { method: "POST" });
+  assert.equal(res.status, 204);
+  assert.match(res.cookie, /^token=;/);
+});
+
 test("protected endpoints reject missing or invalid cookies", async (t) => {
   const request = await startTestApp(t);
   for (const path of ["/auth/me", "/api/mealdb/favourites"]) {
