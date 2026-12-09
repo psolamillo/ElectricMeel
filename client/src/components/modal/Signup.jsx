@@ -2,26 +2,35 @@ import { useEffect, useState } from "react";
 import "./Signup.css";
 
 function Signup() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [mode, setMode] = useState(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSignup = mode === "signup";
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!mode) return;
 
     function handleKeyDown(event) {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") {
+        setMode(null);
+        setError("");
+      }
     }
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [mode]);
+
+  function openModal(nextMode) {
+    setMode(nextMode);
+    setError("");
+  }
 
   function closeModal() {
-    setIsOpen(false);
+    setMode(null);
     setError("");
   }
 
@@ -29,18 +38,23 @@ function Signup() {
     event.preventDefault();
     setError("");
     setIsSubmitting(true);
+    const fallbackMessage = isSignup
+      ? "Unable to create your account."
+      : "Unable to log in.";
 
     try {
-      const response = await fetch("/auth/signup", {
+      const response = await fetch(`/auth/${mode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify(
+          isSignup ? { name, email, password } : { email, password },
+        ),
       });
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Unable to create your account.");
+        throw new Error(data.message || fallbackMessage);
       }
 
       closeModal();
@@ -48,7 +62,7 @@ function Signup() {
       setEmail("");
       setPassword("");
     } catch (submitError) {
-      setError(submitError.message || "Unable to create your account.");
+      setError(submitError.message || fallbackMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -59,26 +73,35 @@ function Signup() {
       <button
         type="button"
         className="signup-trigger"
-        onClick={() => setIsOpen(true)}
+        onClick={() => openModal("login")}
+      >
+        Log in
+      </button>
+      <button
+        type="button"
+        className="signup-trigger"
+        onClick={() => openModal("signup")}
       >
         Sign up
       </button>
 
-      {isOpen && (
+      {mode && (
         <div className="modal-backdrop" onMouseDown={closeModal}>
           <div
             className="signup-modal"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="signup-modal-title"
+            aria-labelledby="auth-modal-title"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="signup-modal__header">
-              <h2 id="signup-modal-title">Create an account</h2>
+              <h2 id="auth-modal-title">
+                {isSignup ? "Create an account" : "Log in"}
+              </h2>
               <button
                 type="button"
                 className="signup-modal__close"
-                aria-label="Close signup modal"
+                aria-label={`Close ${isSignup ? "signup" : "login"} modal`}
                 onClick={closeModal}
               >
                 &times;
@@ -86,17 +109,19 @@ function Signup() {
             </div>
 
             <form className="signup-modal__form" onSubmit={handleSubmit}>
-              <label>
-                Name
-                <input
-                  type="text"
-                  name="name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  autoComplete="name"
-                  required
-                />
-              </label>
+              {isSignup && (
+                <label>
+                  Name
+                  <input
+                    type="text"
+                    name="name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    autoComplete="name"
+                    required
+                  />
+                </label>
+              )}
 
               <label>
                 Email
@@ -117,8 +142,8 @@ function Signup() {
                   name="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  autoComplete="new-password"
-                  minLength={8}
+                  autoComplete={isSignup ? "new-password" : "current-password"}
+                  minLength={isSignup ? 8 : undefined}
                   required
                 />
               </label>
@@ -130,7 +155,13 @@ function Signup() {
               )}
 
               <button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Creating account..." : "Create account"}
+                {isSubmitting
+                  ? isSignup
+                    ? "Creating account..."
+                    : "Logging in..."
+                  : isSignup
+                    ? "Create account"
+                    : "Log in"}
               </button>
             </form>
           </div>

@@ -32,10 +32,3 @@ body {
   justify-content: center;
   align-items: center;
 }
-.account-button a {
-  margin: 0.5em;
-  padding: 0.8em 1em;
-  color: var(--main-color-blue);
-  background-color: white;
-  text-decoration: none;
-}
