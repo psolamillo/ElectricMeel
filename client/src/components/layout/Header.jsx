@@ -2,6 +2,7 @@ import logo from "../../assets/electricmeel-logo.png";
 import "./Header.css";
 
 import { Link } from "react-router-dom";
+import Signup from "../modal/Signup.jsx";
 
 function Header() {
   return (
@@ -12,7 +13,7 @@ function Header() {
       </div>
       <nav aria-label="Account" className="account-button">
         <Link to="/login">Log in</Link>
-        <Link to="/signup">Sign up</Link>
+        <Signup />
       </nav>
     </header>
   );
