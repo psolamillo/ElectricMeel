@@ -32,6 +32,7 @@
 }
 
 .meal-result {
+  position: relative;
   overflow: hidden;
   border: 1px solid #000000;
   border-radius: 0.4rem;
@@ -44,8 +45,87 @@
   object-fit: cover;
 }
 
-.meal-result h2 {
+.meal-result h3 {
   margin: 0;
   padding: 0.8rem;
+  padding-right: 3.5rem;
   font-size: 1em;
+}
+
+.meal-favourite {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.5rem;
+  border: 1px solid #725300;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #725300;
+  cursor: pointer;
+}
+
+.meal-favourite svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.meal-favourite--saved svg {
+  fill: #ffc940;
+}
+
+.meal-favourite:hover {
+  background: #fff3cd;
+}
+
+.meal-favourite:focus-visible {
+  outline: 3px solid #005b89;
+  outline-offset: 3px;
+}
+
+.meal-favourite:disabled {
+  cursor: wait;
+}
+
+.meal-favourite[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .meal-favourite {
+    opacity: 0;
+  }
+
+  .meal-result:hover .meal-favourite,
+  .meal-result:focus-within .meal-favourite,
+  .meal-favourite--saved {
+    opacity: 1;
+  }
+}
+
+.favourites-section {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--main-color-blue);
+}
+
+.favourites-error {
+  padding: 0.75rem 1rem;
+  border: 1px solid #a32929;
+  border-radius: 0.4rem;
+  background: #fff3f3;
+  color: #7f1d1d;
+}
+
+.favourites-error button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SearchBar from "../components/SearchBar.jsx";
+import MealCollection from "../components/MealCollection.jsx";
 import "./HomePage.css";
 
 function HomePage({ user }) {
@@ -57,18 +58,7 @@ function HomePage({ user }) {
           No recipes found. Try another search.
         </p>
       )}
-      {meals.length > 0 && (
-        <ul className="meal-results">
-          {meals.map((meal) => (
-            <li className="meal-result" key={meal.idMeal}>
-              {meal.strMealThumb && (
-                <img src={meal.strMealThumb} alt="" loading="lazy" />
-              )}
-              <h2>{meal.strMeal}</h2>
-            </li>
-          ))}
-        </ul>
-      )}
+      <MealCollection key={user?.id || "guest"} user={user} meals={meals} />
     </section>
   );
 }
