@@ -2,7 +2,7 @@ import { useState } from "react";
 import SearchBar from "../components/SearchBar.jsx";
 import "./HomePage.css";
 
-function HomePage() {
+function HomePage({ user }) {
   const [meals, setMeals] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState("");
@@ -37,6 +37,15 @@ function HomePage() {
       <h1>Find your next meal</h1>
       <p>Search recipes by name or by an ingredient you have on hand.</p>
       <SearchBar onSearch={handleSearch} isSearching={isSearching} />
+
+      {user === null && (
+        <aside className="save-recipes-prompt">
+          <p>
+            <strong>Log in to save recipes.</strong> Use the account buttons
+            above to log in or create an account.
+          </p>
+        </aside>
+      )}
 
       {error && (
         <p className="home-page__message" role="alert">

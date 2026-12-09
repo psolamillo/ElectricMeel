@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { User } from "../src/models/User.js";
 import { startTestApp } from "./helpers.js";
@@ -23,6 +24,67 @@ test("auth rejects invalid signup and login input", async (t) => {
     assert.equal(res.status, 400);
     assert.ok(res.data.errors.length > 0);
   }
+});
+
+test("signup does not create a user when JWT_SECRET is missing", async (t) => {
+  const request = await startTestApp(t);
+  const previous = process.env.JWT_SECRET;
+  delete process.env.JWT_SECRET;
+  t.after(() => {
+    if (previous === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = previous;
+  });
+  const create = t.mock.method(User, "create", async () => {
+    throw new Error("Invalid configuration must not access MongoDB");
+  });
+
+  const res = await request("/auth/signup", {
+    method: "POST",
+    body: { name: "Test User", email: "test@example.com", password: "Test-password-123!" },
+  });
+  assert.equal(res.status, 500);
+  assert.equal(create.mock.callCount(), 0);
+});
+
+test("signup and login return an authenticated user", async (t) => {
+  const request = await startTestApp(t);
+  const previous = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = secret;
+  t.after(() => {
+    if (previous === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = previous;
+  });
+  const credentials = {
+    name: "Test User",
+    email: "test@example.com",
+    password: "Test-password-123!",
+  };
+  const passwordHash = await bcrypt.hash(credentials.password, 10);
+  t.mock.method(User, "create", async (data) => new User(data));
+  t.mock.method(User, "findOne", async () => new User({ ...credentials, passwordHash }));
+
+  const signup = await request("/auth/signup", { method: "POST", body: credentials });
+  assert.equal(signup.status, 201);
+  assert.equal(signup.data.user.email, credentials.email);
+  assert.equal(signup.data.user.passwordHash, undefined);
+  assert.match(signup.cookie, /HttpOnly/i);
+  const token = signup.cookie.split(";")[0].replace("token=", "");
+  assert.equal(jwt.verify(token, secret).userId, signup.data.user.id);
+
+  const login = await request("/auth/login", {
+    method: "POST",
+    body: { email: credentials.email, password: credentials.password },
+  });
+  assert.equal(login.status, 200);
+  assert.equal(login.data.user.email, credentials.email);
+  assert.match(login.cookie, /HttpOnly/i);
+});
+
+test("logout clears the authentication cookie", async (t) => {
+  const request = await startTestApp(t);
+  const res = await request("/auth/logout", { method: "POST" });
+  assert.equal(res.status, 204);
+  assert.match(res.cookie, /^token=;/);
 });
 
 test("protected endpoints reject missing or invalid cookies", async (t) => {
